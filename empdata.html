@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Entry Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="tel"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .success-message {
+            display: none;
+            background-color: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Data Entry Form</h1>
+        <div class="success-message" id="successMessage">Data submitted successfully!</div>
+
+        <form id="dataEntryForm">
+            <div class="form-group">
+                <label for="serviceNo">
+                    Service Number <span class="required">*</span>
+                    <span style="font-size: 12px; color: #999;">(Primary Key)</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="serviceNo" 
+                    name="serviceNo" 
+                    required 
+                    pattern="[A-Za-z0-9]+" 
+                    title="Service Number must contain only letters and numbers"
+                    placeholder="Enter service number"
+                >
+                <div class="error-message" id="serviceNoError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="name">
+                    Name <span class="required">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    required 
+                    pattern="[A-Za-z\s]+" 
+                    title="Name must contain only letters and spaces"
+                    placeholder="Enter full name"
+                >
+                <div class="error-message" id="nameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="mobileNo">
+                    Mobile Number <span class="required">*</span>
+                </label>
+                <input 
+                    type="tel" 
+                    id="mobileNo" 
+                    name="mobileNo" 
+                    required 
+                    pattern="[0-9]{10}" 
+                    title="Please enter a valid 10-digit mobile number"
+                    placeholder="Enter 10-digit mobile number"
+                >
+                <div class="error-message" id="mobileNoError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="address">
+                    Address <span class="required">*</span>
+                </label>
+                <textarea 
+                    id="address" 
+                    name="address" 
+                    required 
+                    placeholder="Enter complete address"
+                ></textarea>
+                <div class="error-message" id="addressError"></div>
+            </div>
+
+            <button type="submit">Submit Entry</button>
+            <button type="reset" style="background: #95a5a6; margin-top: 10px;">Clear Form</button>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('dataEntryForm');
+        const successMessage = document.getElementById('successMessage');
+
+        // Store data in localStorage (for demo purposes)
+        const storageKey = 'dataEntries';
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Validate Service Number uniqueness
+            const serviceNo = document.getElementById('serviceNo').value.trim();
+            const existingData = JSON.parse(localStorage.getItem(storageKey)) || [];
+            
+            if (existingData.some(entry => entry.serviceNo === serviceNo)) {
+                alert('Service Number already exists! Please use a unique Service Number.');
+                return;
+            }
+
+            // Collect form data
+            const formData = {
+                serviceNo: serviceNo,
+                name: document.getElementById('name').value.trim(),
+                mobileNo: document.getElementById('mobileNo').value.trim(),
+                address: document.getElementById('address').value.trim(),
+                submittedAt: new Date().toLocaleString()
+            };
+
+            // Store data
+            existingData.push(formData);
+            localStorage.setItem(storageKey, JSON.stringify(existingData));
+
+            // Show success message
+            successMessage.style.display = 'block';
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 3000);
+
+            // Clear form
+            form.reset();
+
+            console.log('Data stored:', formData);
+            console.log('All entries:', existingData);
+        });
+
+        // Real-time validation
+        document.getElementById('serviceNo').addEventListener('blur', function() {
+            const errorDiv = document.getElementById('serviceNoError');
+            if (this.value && !/^[A-Za-z0-9]+$/.test(this.value)) {
+                errorDiv.textContent = 'Service Number must contain only letters and numbers';
+                errorDiv.style.display = 'block';
+            } else {
+                errorDiv.style.display = 'none';
+            }
+        });
+
+        document.getElementById('name').addEventListener('blur', function() {
+            const errorDiv = document.getElementById('nameError');
+            if (this.value && !/^[A-Za-z\s]+$/.test(this.value)) {
+                errorDiv.textContent = 'Name must contain only letters and spaces';
+                errorDiv.style.display = 'block';
+            } else {
+                errorDiv.style.display = 'none';
+            }
+        });
+
+        document.getElementById('mobileNo').addEventListener('blur', function() {
+            const errorDiv = document.getElementById('mobileNoError');
+            if (this.value && !/^[0-9]{10}$/.test(this.value)) {
+                errorDiv.textContent = 'Please enter a valid 10-digit mobile number';
+                errorDiv.style.display = 'block';
+            } else {
+                errorDiv.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
